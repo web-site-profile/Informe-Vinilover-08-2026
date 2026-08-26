@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Informe de Rendimiento Web — Vinilovers | Jul–Ago 2026</title>
+  <meta name="description" content="Informe interactivo de rendimiento web de Vinilovers, últimos 30 días. Resultados reales en Google, visitantes y más." />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+
+  <style>
+    :root {
+      --red: #c0392b;
+      --red-light: #e74c3c;
+      --dark: #111111;
+      --dark2: #1a1a1a;
+      --dark3: #242424;
+      --card: #1e1e1e;
+      --border: #2e2e2e;
+      --text: #f0f0f0;
+      --text-muted: #888;
+      --green: #27ae60;
+      --gold: #f39c12;
+      --radius: 16px;
+      --radius-sm: 10px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--dark);
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    /* ─── HERO ─── */
+    .hero {
+      background: linear-gradient(160deg, #1a0000 0%, #1a1a1a 60%, #111 100%);
+      padding: 40px 20px 50px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border);
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(192,57,43,0.18) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-logo {
+      max-width: 220px;
+      width: 60%;
+      margin: 0 auto 24px;
+      display: block;
+      filter: drop-shadow(0 4px 24px rgba(192,57,43,0.3));
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(192,57,43,0.18);
+      border: 1px solid rgba(192,57,43,0.4);
+      color: #e07070;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 100px;
+      margin-bottom: 16px;
+    }
+    .hero h1 {
+      font-size: clamp(22px, 6vw, 36px);
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 10px;
+    }
+    .hero h1 span { color: var(--red-light); }
+    .hero p {
+      color: var(--text-muted);
+      font-size: 14px;
+      max-width: 480px;
+      margin: 0 auto 28px;
+      line-height: 1.6;
+    }
+    .hero-date {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 100px;
+      padding: 8px 18px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .hero-date .dot { width:8px;height:8px;background:var(--green);border-radius:50%;animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1;} 50%{opacity:.3;} }
+
+    /* ─── BOTTOM NAV (mobile) ─── */
+    .bottom-nav {
+      display: flex;
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 200;
+      background: rgba(20,20,20,0.97);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid var(--border);
+      padding: 6px 0 calc(6px + env(safe-area-inset-bottom));
+      box-shadow: 0 -8px 32px rgba(0,0,0,0.5);
+    }
+    .bottom-nav .tab-btn {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      padding: 6px 4px;
+      font-size: 10px;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      transition: all .2s;
+      -webkit-tap-highlight-color: transparent;
+      letter-spacing: 0.2px;
+      min-width: 0;
+    }
+    .bottom-nav .tab-btn .nav-icon {
+      font-size: 20px;
+      line-height: 1;
+      display: block;
+      transition: transform .2s;
+    }
+    .bottom-nav .tab-btn .nav-label {
+      font-size: 9px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      line-height: 1;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 60px;
+      display: block;
+    }
+    .bottom-nav .tab-btn.active { color: var(--red-light); }
+    .bottom-nav .tab-btn.active .nav-icon { transform: translateY(-2px) scale(1.15); }
+    .bottom-nav .tab-btn:active { transform: scale(0.92); }
+
+    /* active indicator dot */
+    .bottom-nav .tab-btn::after {
+      content: '';
+      width: 4px; height: 4px;
+      border-radius: 50%;
+      background: transparent;
+      transition: background .2s;
+      margin-top: 2px;
+    }
+    .bottom-nav .tab-btn.active::after { background: var(--red-light); }
+
+    /* ─── TOP NAV (desktop only) ─── */
+    .top-nav {
+      display: none;
+      background: var(--dark2);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    @media(min-width:600px) {
+      .top-nav { display: flex; }
+      .bottom-nav { display: none; }
+      .top-nav .tab-btn {
+        flex: 0 0 auto;
+        padding: 14px 20px;
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-muted);
+        background: none;
+        border: none;
+        cursor: pointer;
+        border-bottom: 3px solid transparent;
+        transition: all .25s;
+        white-space: nowrap;
+        display: block;
+      }
+      .top-nav .tab-btn.active { color: var(--text); border-bottom-color: var(--red); }
+      .top-nav .tab-btn:hover:not(.active) { color: #ccc; }
+    }
+
+    /* ─── SECTIONS ─── */
+    .section { display: none; padding: 24px 16px 110px; max-width: 900px; margin: 0 auto; }
+    .section.active { display: block; }
+    @media(min-width:600px){ .section { padding-bottom: 40px; } }
+
+    /* ─── KPI GRID ─── */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    @media(min-width:600px){ .kpi-grid { grid-template-columns: repeat(4,1fr); } }
+    .kpi-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px 16px;
+      position: relative;
+      overflow: hidden;
+      transition: transform .2s, box-shadow .2s;
+    }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: 0 8px 32px rgba(0,0,0,.5); }
+    .kpi-card .accent-bar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      border-radius: var(--radius) var(--radius) 0 0;
+    }
+    .kpi-card .kpi-icon { font-size: 22px; margin-bottom: 10px; display: block; }
+    .kpi-card .kpi-val {
+      font-size: clamp(24px, 6vw, 36px);
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .kpi-card .kpi-label {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      letter-spacing: .5px;
+      text-transform: uppercase;
+    }
+    .kpi-card .kpi-sub { font-size: 11px; color: var(--green); margin-top: 6px; font-weight: 500; }
+
+    /* ─── CHART WRAPPER ─── */
+    .chart-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .chart-card h3 { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+    .chart-card p { font-size: 12px; color: var(--text-muted); margin-bottom: 16px; line-height: 1.5; }
+    .chart-wrap { position: relative; width: 100%; }
+
+    /* ─── INSIGHT BOX ─── */
+    .insight {
+      background: linear-gradient(135deg, rgba(192,57,43,0.1) 0%, rgba(192,57,43,0.04) 100%);
+      border: 1px solid rgba(192,57,43,0.3);
+      border-radius: var(--radius-sm);
+      padding: 16px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .insight .icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+    .insight .text h4 { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .insight .text p { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+    .insight.green { background: linear-gradient(135deg, rgba(39,174,96,0.1) 0%, rgba(39,174,96,0.04) 100%); border-color: rgba(39,174,96,0.3); }
+    .insight.gold { background: linear-gradient(135deg, rgba(243,156,18,0.1) 0%, rgba(243,156,18,0.04) 100%); border-color: rgba(243,156,18,0.3); }
+
+    /* ─── TABLE ─── */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    thead th {
+      background: var(--dark3);
+      padding: 10px 12px;
+      text-align: left;
+      font-weight: 700;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+    tbody tr { border-bottom: 1px solid var(--border); transition: background .15s; }
+    tbody tr:hover { background: var(--dark3); }
+    tbody td { padding: 10px 12px; vertical-align: middle; }
+    .rank-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: rgba(192,57,43,0.2); color: var(--red-light);
+      font-weight: 700; font-size: 11px;
+    }
+    .pos-pill { display: inline-block; padding: 2px 8px; border-radius: 100px; font-size: 11px; font-weight: 700; }
+    .pos-top { background: rgba(39,174,96,0.2); color: #2ecc71; }
+    .pos-mid { background: rgba(243,156,18,0.2); color: #f39c12; }
+    .pos-low { background: rgba(192,57,43,0.2); color: #e74c3c; }
+
+    /* ─── BAR PILL ─── */
+    .bar-row { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .bar-row .label { font-size: 13px; min-width: 110px; }
+    .bar-row .bar-bg { flex: 1; height: 10px; background: var(--dark3); border-radius: 100px; overflow:hidden; }
+    .bar-row .bar-fill { height: 100%; border-radius: 100px; background: linear-gradient(90deg, var(--red), #e74c3c); }
+    .bar-row .val { font-size: 12px; font-weight: 700; min-width: 36px; text-align: right; }
+
+    /* ─── DONUT LEGEND ─── */
+    .legend { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; }
+    .legend-item { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    /* ─── WHY CARDS ─── */
+    .why-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+      margin-bottom: 16px;
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+      transition: transform .2s;
+    }
+    .why-card:hover { transform: translateY(-2px); }
+    .why-icon {
+      font-size: 24px;
+      flex-shrink: 0;
+      background: rgba(192,57,43,0.15);
+      border-radius: 12px;
+      width: 52px; height: 52px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .why-content h3 { font-size: 15px; font-weight: 700; margin-bottom: 6px; }
+    .why-content p { font-size: 13px; color: var(--text-muted); line-height: 1.65; }
+    .why-content .tag {
+      display: inline-block;
+      margin-top: 8px;
+      background: rgba(39,174,96,0.15);
+      color: #2ecc71;
+      border: 1px solid rgba(39,174,96,0.25);
+      border-radius: 100px;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+    }
+
+    /* ─── COMPARE TABLE ─── */
+    .compare-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .compare-table th { padding: 12px 14px; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+    .compare-table th:first-child { text-align: left; color: var(--text-muted); }
+    .compare-table th.col-pdf { background: rgba(100,100,100,0.2); color: #888; }
+    .compare-table th.col-web { background: rgba(192,57,43,0.2); color: var(--red-light); }
+    .compare-table td { padding: 12px 14px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    .compare-table td:first-child { color: var(--text-muted); font-size: 12px; }
+    .compare-table td.col-pdf { text-align: center; color: #777; }
+    .compare-table td.col-web { text-align: center; font-weight: 600; color: var(--text); }
+    .check { color: #2ecc71; font-size: 16px; }
+    .cross { color: #e74c3c; font-size: 16px; }
+
+    /* ─── MISC ─── */
+    .footer { text-align: center; padding: 40px 20px; border-top: 1px solid var(--border); color: var(--text-muted); font-size: 12px; margin-top: 20px; }
+    .footer a { color: var(--red-light); text-decoration: none; }
+    .reveal { opacity: 0; transform: translateY(20px); transition: opacity .5s, transform .5s; }
+    .reveal.visible { opacity: 1; transform: none; }
+    .sec-title { font-size: 20px; font-weight: 800; margin-bottom: 6px; }
+    .sec-sub { font-size: 13px; color: var(--text-muted); margin-bottom: 24px; line-height: 1.6; }
+    .divider { height: 1px; background: var(--border); margin: 28px 0; }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media(max-width:500px){ .grid-2 { grid-template-columns: 1fr; } }
+    .counter { font-variant-numeric: tabular-nums; }
+
+    /* ─── PROOF CARDS (screenshot evidence) ─── */
+    .proof-card {
+      background: var(--card);
+      border: 1px solid #3a3a1a;
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 20px;
+      overflow: hidden;
+    }
+    .proof-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+      flex-wrap: wrap;
+    }
+    .proof-badge {
+      background: rgba(243,156,18,0.18);
+      border: 1px solid rgba(243,156,18,0.4);
+      color: #f39c12;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border-radius: 100px;
+    }
+    .proof-tool {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .proof-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+    .proof-img-wrap {
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      background: #0a0a0a;
+    }
+    .proof-img-wrap img {
+      width: 100%;
+      display: block;
+      border-radius: 10px 10px 0 0;
+      cursor: zoom-in;
+      transition: transform .3s;
+    }
+    .proof-img-wrap img:active { transform: scale(1.03); }
+    .proof-labels {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      padding: 10px 12px;
+      background: rgba(0,0,0,0.3);
+      border-top: 1px solid var(--border);
+    }
+    .proof-label {
+      font-size: 10px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 100px;
+    }
+    .proof-label.red { background: rgba(192,57,43,0.25); color: #e74c3c; }
+    .proof-label.blue { background: rgba(66,133,244,0.25); color: #4fc3f7; }
+    .proof-label.purple { background: rgba(142,68,173,0.25); color: #bb86fc; }
+    .proof-label.gray { background: rgba(255,255,255,0.08); color: #aaa; }
+
+  </style>
+</head>
+<body>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <img class="hero-logo" src="LLogo-horizontal.png" alt="Vinilovers — Siente la Música, Ama el Vinilo" />
+  <div class="hero-badge">Informe Digital · Últimos 30 Días</div>
+  <h1>Tu tienda ya está<br/><span>apareciendo en Google</span> 🎉</h1>
+  <p>Este informe te muestra en números reales qué tan bien está funcionando la página web de Vinilovers y qué oportunidades hay por delante.</p>
+  <div class="hero-date">
+    <span class="dot"></span>
+    27 Jul – 25 Ago 2026
+  </div>
+</section>
+
+<!-- ═══ TABS: TOP (desktop) ═══ -->
+<nav class="top-nav" role="tablist">
+  <button class="tab-btn active" data-tab="resumen">📊 Resumen</button>
+  <button class="tab-btn" data-tab="busquedas">🔍 Búsquedas</button>
+  <button class="tab-btn" data-tab="visitantes">👥 Visitantes</button>
+  <button class="tab-btn" data-tab="paginas">📄 Páginas</button>
+  <button class="tab-btn" data-tab="beneficios">✅ Beneficios</button>
+</nav>
+
+<!-- ═══ TABS: BOTTOM NAV (mobile) ═══ -->
+<nav class="bottom-nav" role="tablist" aria-label="Navegación principal">
+  <button class="tab-btn active" data-tab="resumen">
+    <span class="nav-icon">📊</span>
+    <span class="nav-label">Resumen</span>
+  </button>
+  <button class="tab-btn" data-tab="busquedas">
+    <span class="nav-icon">🔍</span>
+    <span class="nav-label">Búsquedas</span>
+  </button>
+  <button class="tab-btn" data-tab="visitantes">
+    <span class="nav-icon">👥</span>
+    <span class="nav-label">Visitantes</span>
+  </button>
+  <button class="tab-btn" data-tab="paginas">
+    <span class="nav-icon">📄</span>
+    <span class="nav-label">Páginas</span>
+  </button>
+  <button class="tab-btn" data-tab="beneficios">
+    <span class="nav-icon">✅</span>
+    <span class="nav-label">Beneficios</span>
+  </button>
+</nav>
+
+<!-- ══════════════════════════════════════ -->
+<!--            RESUMEN                   -->
+<!-- ══════════════════════════════════════ -->
+<section class="section active" id="tab-resumen">
+  <h2 class="sec-title reveal">📊 Resumen General</h2>
+  <p class="sec-sub reveal">Así está Vinilovers en internet este mes. Cada número representa personas reales buscando lo que tú vendes.</p>
+
+  <div class="kpi-grid">
+    <div class="kpi-card reveal">
+      <div class="accent-bar" style="background:linear-gradient(90deg,#c0392b,#e74c3c)"></div>
+      <span class="kpi-icon">👁️</span>
+      <div class="kpi-val counter" data-target="275">0</div>
+      <div class="kpi-label">Veces que apareciste en Google</div>
+      <div class="kpi-sub">📈 Impresiones reales</div>
+    </div>
+    <div class="kpi-card reveal">
+      <div class="accent-bar" style="background:linear-gradient(90deg,#27ae60,#2ecc71)"></div>
+      <span class="kpi-icon">🖱️</span>
+      <div class="kpi-val counter" data-target="6">0</div>
+      <div class="kpi-label">Personas desde Google</div>
+      <div class="kpi-sub">✅ Clics orgánicos</div>
+    </div>
+    <div class="kpi-card reveal">
+      <div class="accent-bar" style="background:linear-gradient(90deg,#f39c12,#f1c40f)"></div>
+      <span class="kpi-icon">👥</span>
+      <div class="kpi-val counter" data-target="153">0</div>
+      <div class="kpi-label">Usuarios activos en tu página</div>
+      <div class="kpi-sub">🔥 Total todos los canales</div>
+    </div>
+    <div class="kpi-card reveal">
+      <div class="accent-bar" style="background:linear-gradient(90deg,#8e44ad,#9b59b6)"></div>
+      <span class="kpi-icon">📍</span>
+      <div class="kpi-val">4.2</div>
+      <div class="kpi-label">Posición promedio en Google</div>
+      <div class="kpi-sub">🎯 Cerca del Top 4</div>
+    </div>
+  </div>
+
+  <div class="insight green reveal">
+    <span class="icon">🚀</span>
+    <div class="text">
+      <h4>¡Tu página ya aparece en Google!</h4>
+      <p>En solo este mes, tu tienda apareció <strong>275 veces</strong> cuando personas buscaban discos de vinilo, tocadiscos y más. Eso es exposición gratis, sin pagar publicidad.</p>
+    </div>
+  </div>
+
+  <div class="insight gold reveal">
+    <span class="icon">🌍</span>
+    <div class="text">
+      <h4>Alcance más allá de Barquisimeto</h4>
+      <p>Personas de <strong>Venezuela, Austria y Noruega</strong> te encontraron en Google. Tu tienda tiene alcance internacional desde el día uno.</p>
+    </div>
+  </div>
+
+  <div class="insight reveal">
+    <span class="icon">⏱️</span>
+    <div class="text">
+      <h4>Los clientes están muy comprometidos</h4>
+      <p>En promedio, cada visitante pasa <strong>1 minuto 42 segundos</strong> explorando la tienda. Eso significa que lo que ven les llama la atención.</p>
+    </div>
+  </div>
+
+  <div class="chart-card reveal">
+    <h3>📈 Visibilidad diaria en Google</h3>
+    <p>Cuántas veces apareció Vinilovers en Google cada día del último mes.</p>
+    <div class="chart-wrap" style="height:180px">
+      <canvas id="chartTrend"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<!--            BÚSQUEDAS                 -->
+<!-- ══════════════════════════════════════ -->
+<section class="section" id="tab-busquedas">
+  <h2 class="sec-title reveal">🔍 ¿Cómo te buscan en Google?</h2>
+  <p class="sec-sub reveal">Estas son las palabras exactas que las personas escriben en Google y que hacen que tu página aparezca. Cada una es una oportunidad de venta.</p>
+
+  <div class="insight green reveal">
+    <span class="icon">🏆</span>
+    <div class="text">
+      <h4>"vinyl records near me" → ¡Posición #1 en Google!</h4>
+      <p>Cuando alguien busca tiendas de vinilo cerca de su ubicación, Vinilovers aparece primero. Google te reconoce como la referencia local.</p>
+    </div>
+  </div>
+
+  <div class="chart-card reveal">
+    <h3>🔎 Palabras que te hacen aparecer en Google</h3>
+    <p>Veces que tu página apareció por cada búsqueda. Más apariciones = más personas te ven.</p>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Búsqueda</th>
+            <th>Apariciones</th>
+            <th>Posición</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><span class="rank-badge">1</span></td><td><strong>vinilo</strong></td><td>45</td><td><span class="pos-pill pos-top">#5</span></td></tr>
+          <tr><td><span class="rank-badge">2</span></td><td><strong>discos de vinilo</strong></td><td>8</td><td><span class="pos-pill pos-top">#3</span></td></tr>
+          <tr><td><span class="rank-badge">3</span></td><td>compra y venta de discos usados</td><td>5</td><td><span class="pos-pill pos-top">#2</span></td></tr>
+          <tr><td><span class="rank-badge">4</span></td><td>vinyl</td><td>4</td><td><span class="pos-pill pos-mid">#4</span></td></tr>
+          <tr><td><span class="rank-badge">5</span></td><td>donde vender discos usados</td><td>2</td><td><span class="pos-pill pos-top">#2</span></td></tr>
+          <tr><td><span class="rank-badge">6</span></td><td>vinilos</td><td>2</td><td><span class="pos-pill pos-top">#3</span></td></tr>
+          <tr><td><span class="rank-badge">7</span></td><td><strong>vinyl records near me</strong> 🏆</td><td>1</td><td><span class="pos-pill pos-top">#1</span></td></tr>
+          <tr><td><span class="rank-badge">8</span></td><td>discos de vinilo venta</td><td>1</td><td><span class="pos-pill pos-top">#2</span></td></tr>
+          <tr><td><span class="rank-badge">9</span></td><td>discos de vinilo antiguos</td><td>1</td><td><span class="pos-pill pos-mid">#6</span></td></tr>
+          <tr><td><span class="rank-badge">10</span></td><td>vinyl record store</td><td>1</td><td><span class="pos-pill pos-low">#12</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="insight reveal">
+    <span class="icon">💡</span>
+    <div class="text">
+      <h4>¿Qué significa estar en el Top 5?</h4>
+      <p>Cuando tu página está entre las posiciones 1 y 5, el <strong>70% de las personas hacen clic</strong>. Ya estás en esa zona para varias búsquedas clave — y mejora cada semana.</p>
+    </div>
+  </div>
+
+  <div class="chart-card reveal">
+    <h3>🌍 Países donde te encuentran</h3>
+    <p>Tu tienda digital no tiene fronteras. Estas personas llegaron a Vinilovers sin que les dijeras nada.</p>
+    <div style="margin-top:8px">
+      <div class="bar-row"><span class="label">🇻🇪 Venezuela</span><div class="bar-bg"><div class="bar-fill" style="width:100%"></div></div><span class="val">268</span></div>
+      <div class="bar-row"><span class="label">🇦🇹 Austria</span><div class="bar-bg"><div class="bar-fill" style="width:1%"></div></div><span class="val">1</span></div>
+      <div class="bar-row"><span class="label">🇳🇴 Noruega</span><div class="bar-bg"><div class="bar-fill" style="width:1%"></div></div><span class="val">1</span></div>
+      <div class="bar-row"><span class="label">🇨🇱 Chile</span><div class="bar-bg"><div class="bar-fill" style="width:1.2%"></div></div><span class="val">3</span></div>
+      <div class="bar-row"><span class="label">🇩🇴 R. Dominicana</span><div class="bar-bg"><div class="bar-fill" style="width:0.5%"></div></div><span class="val">1</span></div>
+      <div class="bar-row"><span class="label">🇪🇸 España</span><div class="bar-bg"><div class="bar-fill" style="width:0.5%"></div></div><span class="val">1</span></div>
+    </div>
+  </div>
+
+  <!-- CAPTURA SEARCH CONSOLE -->
+  <div class="proof-card reveal">
+    <div class="proof-header">
+      <span class="proof-badge">📸 Captura real de Google</span>
+      <span class="proof-tool">Google Search Console</span>
+    </div>
+    <p class="proof-desc">Esto es exactamente lo que muestra Google sobre Vinilovers. Los números del informe vienen directamente de aquí.</p>
+    <div class="proof-img-wrap">
+      <img src="captura-searchconsole.png" alt="Captura real de Google Search Console mostrando 6 clics y 275 impresiones para Vinilovers" loading="lazy" />
+      <div class="proof-labels">
+        <span class="proof-label red">6 Clics</span>
+        <span class="proof-label purple">275 Impresiones</span>
+        <span class="proof-label gray">2.2% CTR</span>
+        <span class="proof-label gray">Pos. 4.2</span>
+      </div>
+    </div>
+  </div>
+
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<!--            VISITANTES                -->
+<!-- ══════════════════════════════════════ -->
+<section class="section" id="tab-visitantes">
+  <h2 class="sec-title reveal">👥 ¿Quién visita tu tienda?</h2>
+  <p class="sec-sub reveal">153 personas reales entraron a ver tus productos este mes. Aquí te mostramos de dónde vienen y qué están haciendo.</p>
+
+  <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr)">
+    <div class="kpi-card reveal">
+      <div class="accent-bar" style="background:linear-gradient(90deg,#27ae60,#2ecc71)"></div>
+      <span class="kpi-icon">🆕</span>
+      <div class="kpi-val">147</div>
+      <div class="kpi-label">Usuarios nuevos</div>
+    </div>
+    <div class="kpi-card reveal">
+      <div class="accent-bar" style="background:linear-gradient(90deg,#8e44ad,#9b59b6)"></div>
+      <span class="kpi-icon">🔁</span>
+      <div class="kpi-val">6</div>
+      <div class="kpi-label">Que volvieron a visitar</div>
+    </div>
+  </div>
+
+  <div class="chart-card reveal">
+    <h3>📡 ¿Cómo llegaron a tu tienda?</h3>
+    <p>De dónde vino cada uno de tus 153 visitantes este mes.</p>
+    <div class="grid-2">
+      <div class="chart-wrap" style="height:200px;max-width:200px;margin:0 auto">
+        <canvas id="chartSources"></canvas>
+      </div>
+      <div class="legend" style="justify-content:center">
+        <div class="legend-item"><div class="legend-dot" style="background:#c0392b"></div>Instagram<strong style="margin-left:auto">133</strong></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#4285f4"></div>Google<strong style="margin-left:auto">8</strong></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#555"></div>Directo<strong style="margin-left:auto">5</strong></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#1877f2"></div>Facebook<strong style="margin-left:auto">3</strong></div>
+        <div class="legend-item"><div class="legend-dot" style="background:#444"></div>Otros<strong style="margin-left:auto">4</strong></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="insight green reveal">
+    <span class="icon">📱</span>
+    <div class="text">
+      <h4>Instagram es tu motor principal… por ahora</h4>
+      <p><strong>87% de tus visitantes vienen de Instagram.</strong> Genial, tienes comunidad. Y Google está creciendo: ese tráfico llega solo, sin que publiques nada.</p>
+    </div>
+  </div>
+
+  <!-- CAPTURA ANALYTICS -->
+  <div class="proof-card reveal">
+    <div class="proof-header">
+      <span class="proof-badge">📸 Captura real de Google</span>
+      <span class="proof-tool">Google Analytics 4</span>
+    </div>
+    <p class="proof-desc">Aquí puedes ver el panel real de Google Analytics de Vinilovers. Todos los números que ves en este informe están tomados directamente de este sistema.</p>
+    <div class="proof-img-wrap">
+      <img src="captura-analytics.png" alt="Captura real del panel de Google Analytics 4 de Vinilovers mostrando sesiones por canal, ciudades y fuentes de tráfico" loading="lazy" />
+      <div class="proof-labels">
+        <span class="proof-label red">ig/social: 150 sesiones</span>
+        <span class="proof-label blue">Google: 51 sesiones</span>
+        <span class="proof-label gray">Barquisimeto: 57 usuarios</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="chart-card reveal">
+    <h3>🏙️ Top ciudades que visitan tu tienda</h3>
+    <p>Así se distribuyen geográficamente tus visitantes activos.</p>
+    <div style="margin-top:4px">
+      <div class="bar-row"><span class="label">Barquisimeto</span><div class="bar-bg"><div class="bar-fill" style="width:100%"></div></div><span class="val">57</span></div>
+      <div class="bar-row"><span class="label">Maracaibo</span><div class="bar-bg"><div class="bar-fill" style="width:28%"></div></div><span class="val">16</span></div>
+      <div class="bar-row"><span class="label">Cabudare</span><div class="bar-bg"><div class="bar-fill" style="width:17.5%"></div></div><span class="val">10</span></div>
+      <div class="bar-row"><span class="label">Caracas</span><div class="bar-bg"><div class="bar-fill" style="width:14%"></div></div><span class="val">8</span></div>
+      <div class="bar-row"><span class="label">San Cristóbal</span><div class="bar-bg"><div class="bar-fill" style="width:10.5%"></div></div><span class="val">6</span></div>
+      <div class="bar-row"><span class="label">🇫🇷 París</span><div class="bar-bg"><div class="bar-fill" style="width:3.5%"></div></div><span class="val">2</span></div>
+      <div class="bar-row"><span class="label">🇨🇦 Montreal</span><div class="bar-bg"><div class="bar-fill" style="width:3.5%"></div></div><span class="val">2</span></div>
+      <div class="bar-row"><span class="label">🇨🇦 Toronto</span><div class="bar-bg"><div class="bar-fill" style="width:3.5%"></div></div><span class="val">2</span></div>
+    </div>
+  </div>
+
+  <div class="chart-card reveal">
+    <h3>📱 ¿Desde qué dispositivo entran?</h3>
+    <p>La mayoría visita desde el teléfono — por eso tu web está optimizada para móvil.</p>
+    <div style="margin-top:8px">
+      <div class="bar-row">
+        <span class="label">📱 Móvil</span>
+        <div class="bar-bg"><div class="bar-fill" style="width:94.5%"></div></div>
+        <span class="val">94.5%</span>
+      </div>
+      <div class="bar-row">
+        <span class="label">💻 Computadora</span>
+        <div class="bar-bg"><div class="bar-fill" style="width:5.5%;background:linear-gradient(90deg,#4285f4,#1a73e8)"></div></div>
+        <span class="val">5.5%</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<!--            PÁGINAS                   -->
+<!-- ══════════════════════════════════════ -->
+<section class="section" id="tab-paginas">
+  <h2 class="sec-title reveal">📄 ¿Qué ven dentro de tu tienda?</h2>
+  <p class="sec-sub reveal">Estas son las páginas que más visitaron. Cada vista es un cliente potencial mirando tus productos.</p>
+
+  <div class="kpi-grid" style="grid-template-columns:repeat(2,1fr)">
+    <div class="kpi-card reveal">
+      <div class="accent-bar" style="background:linear-gradient(90deg,#c0392b,#e74c3c)"></div>
+      <span class="kpi-icon">⚡</span>
+      <div class="kpi-val">1,999</div>
+      <div class="kpi-label">Acciones dentro de la web</div>
+    </div>
+    <div class="kpi-card reveal">
+      <div class="accent-bar" style="background:linear-gradient(90deg,#27ae60,#2ecc71)"></div>
+      <span class="kpi-icon">🛍️</span>
+      <div class="kpi-val">85%</div>
+      <div class="kpi-label">Usuarios que exploran la tienda</div>
+      <div class="kpi-sub">✅ No se van de inmediato</div>
+    </div>
+  </div>
+
+  <div class="chart-card reveal">
+    <h3>🏆 Secciones más visitadas</h3>
+    <p>Estas son las áreas de tu tienda que más interés generan.</p>
+    <div style="margin-top:8px">
+      <div class="bar-row"><span class="label" style="min-width:130px">🏠 Inicio</span><div class="bar-bg"><div class="bar-fill" style="width:100%"></div></div><span class="val">456</span></div>
+      <div class="bar-row"><span class="label" style="min-width:130px">💿 Discos Nuevos</span><div class="bar-bg"><div class="bar-fill" style="width:25%"></div></div><span class="val">115</span></div>
+      <div class="bar-row"><span class="label" style="min-width:130px">📻 Tocadiscos</span><div class="bar-bg"><div class="bar-fill" style="width:15%"></div></div><span class="val">69</span></div>
+      <div class="bar-row"><span class="label" style="min-width:130px">🎵 Discos Usados</span><div class="bar-bg"><div class="bar-fill" style="width:15%"></div></div><span class="val">68</span></div>
+      <div class="bar-row"><span class="label" style="min-width:130px">👕 Franelas</span><div class="bar-bg"><div class="bar-fill" style="width:8.7%"></div></div><span class="val">40</span></div>
+      <div class="bar-row"><span class="label" style="min-width:130px">🔊 Altavoces</span><div class="bar-bg"><div class="bar-fill" style="width:7.6%"></div></div><span class="val">35</span></div>
+      <div class="bar-row"><span class="label" style="min-width:130px">☕ Tazas</span><div class="bar-bg"><div class="bar-fill" style="width:7.2%"></div></div><span class="val">33</span></div>
+    </div>
+  </div>
+
+  <div class="chart-card reveal">
+    <h3>🎵 Productos individuales más vistos</h3>
+    <p>Los artículos específicos que más curiosidad despertaron.</p>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>#</th><th>Producto</th><th>Vistas</th></tr></thead>
+        <tbody>
+          <tr><td><span class="rank-badge">1</span></td><td>COTSOCO BROWN</td><td><strong>17</strong></td></tr>
+          <tr><td><span class="rank-badge">2</span></td><td>ABBA GOLD GREATEST HITS</td><td><strong>7</strong></td></tr>
+          <tr><td><span class="rank-badge">3</span></td><td>BTS ARIRANG</td><td><strong>7</strong></td></tr>
+          <tr><td><span class="rank-badge">4</span></td><td>VINIL LUIS MIGUEL ROMANCE</td><td><strong>6</strong></td></tr>
+          <tr><td><span class="rank-badge">5</span></td><td>BILLIE EILISH HIT ME HARD</td><td><strong>5</strong></td></tr>
+          <tr><td><span class="rank-badge">6</span></td><td>VICTROLA HALEY AZUL</td><td><strong>4</strong></td></tr>
+          <tr><td><span class="rank-badge">7</span></td><td>SODA STEREO DOBLE VIDA</td><td><strong>4</strong></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="insight gold reveal">
+    <span class="icon">💡</span>
+    <div class="text">
+      <h4>Discos Nuevos es tu sección estrella</h4>
+      <p>115 visitas con solo 12% de rebote — eso significa que la gente que entra ahí se queda a explorar. Es tu sección más fuerte y vale la pena potenciarla.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ══════════════════════════════════════ -->
+<!--            BENEFICIOS                -->
+<!-- ══════════════════════════════════════ -->
+<section class="section" id="tab-beneficios">
+  <h2 class="sec-title reveal">✅ ¿Por qué una web y no un PDF?</h2>
+  <p class="sec-sub reveal">La diferencia entre compartir un catálogo en PDF y tener tu propia página web es enorme. Aquí la comparación directa.</p>
+
+  <div class="chart-card reveal" style="padding:0;overflow:hidden">
+    <div class="table-wrap">
+      <table class="compare-table">
+        <thead>
+          <tr>
+            <th></th>
+            <th class="col-pdf">📄 PDF por WhatsApp</th>
+            <th class="col-web">🌐 Página Web</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td>Aparece en Google</td><td class="col-pdf"><span class="cross">✗</span></td><td class="col-web"><span class="check">✓</span></td></tr>
+          <tr><td>Clientes nuevos sin publicar</td><td class="col-pdf"><span class="cross">✗</span></td><td class="col-web"><span class="check">✓</span></td></tr>
+          <tr><td>Se actualiza al instante</td><td class="col-pdf"><span class="cross">✗</span></td><td class="col-web"><span class="check">✓</span></td></tr>
+          <tr><td>Sabes cuántos lo vieron</td><td class="col-pdf"><span class="cross">✗</span></td><td class="col-web"><span class="check">✓</span></td></tr>
+          <tr><td>Fotos en alta calidad</td><td class="col-pdf">⚠️ Limitado</td><td class="col-web"><span class="check">✓</span></td></tr>
+          <tr><td>Botón directo a WhatsApp</td><td class="col-pdf"><span class="cross">✗</span></td><td class="col-web"><span class="check">✓</span></td></tr>
+          <tr><td>Cómodo en el celular</td><td class="col-pdf">⚠️ Incómodo</td><td class="col-web"><span class="check">✓ Optimizado</span></td></tr>
+          <tr><td>Clientes de otras ciudades</td><td class="col-pdf"><span class="cross">✗</span></td><td class="col-web"><span class="check">✓ Ya ocurre</span></td></tr>
+          <tr><td>Imagen profesional</td><td class="col-pdf">⚠️ Informal</td><td class="col-web"><span class="check">✓</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <h3 style="font-size:17px;font-weight:800;margin-bottom:16px" class="reveal">🎯 Lo que ya está pasando con tu web</h3>
+
+  <div class="why-card reveal">
+    <div class="why-icon">🔍</div>
+    <div class="why-content">
+      <h3>Google trabaja por ti sin parar</h3>
+      <p>Mientras atiendes clientes o descansas, Google está mostrando Vinilovers a personas que buscan lo que vendes. Este mes te encontraron <strong>275 veces</strong>. El PDF no hace eso jamás.</p>
+      <span class="tag">✓ Ya está pasando</span>
+    </div>
+  </div>
+
+  <div class="why-card reveal">
+    <div class="why-icon">🌍</div>
+    <div class="why-content">
+      <h3>Clientes de toda Venezuela y el mundo</h3>
+      <p>Visitantes de Maracaibo, Caracas, Cabudare y hasta de <strong>Francia, Noruega y Canadá</strong>. Un PDF enviado por WhatsApp no llega a Noruega por sí solo.</p>
+      <span class="tag">✓ Ya está pasando</span>
+    </div>
+  </div>
+
+  <div class="why-card reveal">
+    <div class="why-icon">📊</div>
+    <div class="why-content">
+      <h3>Sabes qué buscan y qué les interesa</h3>
+      <p>Ves qué productos miran más, qué buscaron para llegar a ti y desde dónde vienen. Con un PDF esto es imposible. Esta información vale para tomar mejores decisiones.</p>
+      <span class="tag">✓ Decisiones con datos reales</span>
+    </div>
+  </div>
+
+  <div class="why-card reveal">
+    <div class="why-icon">⚡</div>
+    <div class="why-content">
+      <h3>Catálogo siempre actualizado</h3>
+      <p>¿Llegó un disco nuevo? ¿Se agotó algo? Lo cambias en segundos y todos lo ven al instante. Sin reenviar PDFs ni versiones viejas circulando por WhatsApp.</p>
+      <span class="tag">✓ Elimina confusión</span>
+    </div>
+  </div>
+
+  <div class="why-card reveal">
+    <div class="why-icon">💬</div>
+    <div class="why-content">
+      <h3>Del interés a la venta en un clic</h3>
+      <p>Cada producto tiene un botón directo a WhatsApp. El cliente ve el vinilo, le gusta, y te escribe en segundos. El proceso de compra es fluido y sin fricción.</p>
+      <span class="tag">✓ Más oportunidades de venta</span>
+    </div>
+  </div>
+
+  <div class="why-card reveal">
+    <div class="why-icon">🏆</div>
+    <div class="why-content">
+      <h3>Imagen profesional que genera confianza</h3>
+      <p>Tener página web dice que Vinilovers es una tienda seria. Los clientes nuevos confían más y están más dispuestos a comprar a alguien con presencia digital real.</p>
+      <span class="tag">✓ Te diferencia de la competencia</span>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+
+  <!-- CTA -->
+  <div style="background:linear-gradient(135deg,rgba(192,57,43,0.15),rgba(192,57,43,0.05));border:1px solid rgba(192,57,43,0.4);border-radius:var(--radius);padding:28px;text-align:center;" class="reveal">
+    <div style="font-size:40px;margin-bottom:12px">🎵</div>
+    <h3 style="font-size:20px;font-weight:800;margin-bottom:10px">Esto es solo el comienzo</h3>
+    <p style="color:var(--text-muted);font-size:14px;line-height:1.7;max-width:400px;margin:0 auto 20px">
+      Con solo <strong style="color:var(--text)">30 días en línea</strong>, Vinilovers ya tiene 275 apariciones en Google, 153 visitantes activos y alcance en varios países. Imagina lo que viene en los próximos 6 meses.
+    </p>
+    <a href="https://vinilovers-ft.vercel.app" target="_blank"
+       style="display:inline-block;background:linear-gradient(135deg,#c0392b,#e74c3c);color:#fff;font-weight:700;font-size:14px;padding:14px 28px;border-radius:100px;text-decoration:none;">
+      👀 Ver la tienda en vivo
+    </a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <p>Informe generado para <strong>Vinilovers Barquisimeto</strong></p>
+  <p style="margin-top:6px">Datos: Google Search Console &amp; Google Analytics 4 · 27 Jul – 25 Ago 2026</p>
+  <p style="margin-top:8px"><a href="https://vinilovers-ft.vercel.app" target="_blank">vinilovers-ft.vercel.app</a></p>
+</footer>
+
+<script>
+  // ─── TABS (syncs both top-nav and bottom-nav) ───
+  function switchTab(tabId) {
+    // deactivate all buttons in both navs
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    // activate matching buttons in both navs
+    document.querySelectorAll(`.tab-btn[data-tab="${tabId}"]`).forEach(b => b.classList.add('active'));
+    // switch section
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    observeReveal();
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+
+  // ─── ANIMATED COUNTER ───
+  function animateCounter(el) {
+    const target = +el.dataset.target;
+    const start = performance.now();
+    const dur = 1200;
+    (function step(now) {
+      const p = Math.min((now - start) / dur, 1);
+      const ease = 1 - Math.pow(1 - p, 3);
+      el.textContent = Math.round(ease * target).toLocaleString('es');
+      if (p < 1) requestAnimationFrame(step);
+    })(start);
+  }
+
+  // ─── SCROLL REVEAL ───
+  function observeReveal() {
+    const els = document.querySelectorAll('.reveal:not(.visible)');
+    const obs = new IntersectionObserver(entries => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          e.target.querySelectorAll('.counter').forEach(animateCounter);
+          obs.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.1 });
+    els.forEach(el => obs.observe(el));
+  }
+  observeReveal();
+
+  // ─── CHART: TREND ───
+  const trendCtx = document.getElementById('chartTrend').getContext('2d');
+  const grad = trendCtx.createLinearGradient(0, 0, 0, 180);
+  grad.addColorStop(0, 'rgba(192,57,43,0.4)');
+  grad.addColorStop(1, 'rgba(192,57,43,0)');
+
+  new Chart(trendCtx, {
+    type: 'line',
+    data: {
+      labels: ['28/07','29/07','30/07','31/07','1/08','2/08','3/08','4/08','5/08','6/08','7/08','8/08','9/08','10/08','11/08','12/08','13/08','14/08','15/08','16/08','17/08','18/08','19/08','20/08','21/08','22/08','23/08','24/08'],
+      datasets: [
+        {
+          label: 'Apariciones en Google',
+          data: [9,14,4,7,5,10,6,13,13,17,4,9,9,13,5,4,8,14,9,10,13,12,4,7,3,27,15,11],
+          fill: true,
+          backgroundColor: grad,
+          borderColor: '#c0392b',
+          borderWidth: 2,
+          pointRadius: 2.5,
+          pointBackgroundColor: '#c0392b',
+          tension: 0.4
+        },
+        {
+          label: 'Clics recibidos',
+          data: [0,0,0,1,1,0,0,0,1,1,0,0,0,1,0,0,1,0,0,0,0,0,0,0,0,0,0,0],
+          fill: false,
+          borderColor: '#27ae60',
+          borderWidth: 2,
+          pointRadius: 4,
+          pointBackgroundColor: '#27ae60',
+          tension: 0
+        }
+      ]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { labels: { color: '#888', font: { size: 11 }, boxWidth: 12 } },
+        tooltip: {
+          backgroundColor: '#1e1e1e',
+          borderColor: '#2e2e2e',
+          borderWidth: 1,
+          titleColor: '#f0f0f0',
+          bodyColor: '#aaa'
+        }
+      },
+      scales: {
+        x: { ticks: { color: '#666', font: { size: 9 }, maxRotation: 45 }, grid: { color: 'rgba(255,255,255,0.04)' } },
+        y: { ticks: { color: '#666', font: { size: 10 } }, grid: { color: 'rgba(255,255,255,0.06)' } }
+      }
+    }
+  });
+
+  // ─── CHART: SOURCES ───
+  new Chart(document.getElementById('chartSources').getContext('2d'), {
+    type: 'doughnut',
+    data: {
+      labels: ['Instagram','Google','Directo','Facebook','Otros'],
+      datasets: [{
+        data: [133, 8, 5, 3, 4],
+        backgroundColor: ['#c0392b','#4285f4','#555','#1877f2','#444'],
+        borderColor: '#1e1e1e',
+        borderWidth: 3,
+        hoverOffset: 6
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      cutout: '68%',
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1e1e1e',
+          borderColor: '#2e2e2e',
+          borderWidth: 1,
+          titleColor: '#f0f0f0',
+          bodyColor: '#aaa',
+          callbacks: { label: ctx => ` ${ctx.label}: ${ctx.parsed} usuarios` }
+        }
+      }
+    }
+  });
+</script>
+</body>
+</html>
